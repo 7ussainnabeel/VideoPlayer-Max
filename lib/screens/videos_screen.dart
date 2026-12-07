@@ -13,8 +13,7 @@ import '../providers/playback_manager.dart';
 import 'player_screen.dart';
 import 'settings_screen.dart';
 import '../widgets/video_preview_widget.dart';
-import '../widgets/glass_background.dart';
-import '../widgets/glass_container.dart';
+import '../widgets/native_app_bar.dart';
 
 class VideosScreen extends StatefulWidget {
   const VideosScreen({super.key});
@@ -74,18 +73,13 @@ class _VideosScreenState extends State<VideosScreen> {
   void _showVideoActionsMenu(BuildContext context, MediaItem item) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black45,
+      backgroundColor: AppStyles.getCardColor(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       isScrollControlled: true,
       builder: (context) {
-        return GlassContainer(
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(24),
-            topRight: Radius.circular(24),
-          ),
-          opacity: 0.14,
-          blur: 24.0,
-          child: SafeArea(
+        return SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -213,7 +207,6 @@ class _VideosScreenState extends State<VideosScreen> {
                 ),
               ],
             ),
-          ),
         );
       },
     );
@@ -382,30 +375,27 @@ class _VideosScreenState extends State<VideosScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppStyles.getCardColor(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       builder: (context) {
-        return GlassContainer(
-          borderRadius: const BorderRadius.only(
-            topLeft: Radius.circular(24),
-            topRight: Radius.circular(24),
-          ),
-          opacity: 0.15,
-          child: SafeArea(
+        return SafeArea(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Padding(
-                  padding: EdgeInsets.all(16.0),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
                   child: Text(
                     'Select Playlist',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: AppStyles.getTextColor(context),
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
-                Divider(height: 0.5, color: Colors.white10),
+                Divider(height: 0.5, color: AppStyles.getDividerColor(context)),
                 Flexible(
                   child: ListView.builder(
                     shrinkWrap: true,
@@ -426,7 +416,6 @@ class _VideosScreenState extends State<VideosScreen> {
                 ),
               ],
             ),
-          ),
         );
       },
     );
@@ -498,58 +487,133 @@ class _VideosScreenState extends State<VideosScreen> {
       return item.title.toLowerCase().contains(_searchQuery.toLowerCase());
     }).toList();
 
+    final isIOS = AppStyles.isIOS(context);
+
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackground(
-        child: Column(
-          children: [
-            // Custom Glass AppBar
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: GlassContainer(
-                  height: 50,
-                  borderRadius: BorderRadius.circular(25),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
+      backgroundColor: AppStyles.getScaffoldBackground(context),
+      appBar: NativeAppBar(
+        title: 'Library',
+        automaticallyImplyLeading: false,
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () {
+            Navigator.push(
+              context,
+              CupertinoPageRoute(
+                builder: (context) => const SettingsScreen(),
+              ),
+            );
+          },
+          child: Icon(
+            isIOS ? CupertinoIcons.gear : Icons.settings_outlined,
+            color: AppStyles.primaryRed,
+            size: 24,
+          ),
+        ),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: _navigateToPlayer,
+          child: const Text(
+            'Playing',
+            style: TextStyle(
+              fontSize: 16,
+              color: AppStyles.primaryRed,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+      body: Column(
+        children: [
+          // Native Search Bar
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+            child: isIOS
+                ? CupertinoSearchTextField(
+                    controller: _searchController,
+                    onChanged: (val) => setState(() => _searchQuery = val),
+                    placeholder: 'Search library',
+                  )
+                : TextField(
+                    controller: _searchController,
+                    onChanged: (val) => setState(() => _searchQuery = val),
+                    style: TextStyle(
+                      color: AppStyles.getTextColor(context),
+                      fontSize: 15,
+                    ),
+                    decoration: InputDecoration(
+                      prefixIcon: Icon(
+                        Icons.search,
+                        color: AppStyles.getSubtextColor(context),
+                      ),
+                      hintText: 'Search library',
+                      hintStyle: TextStyle(
+                        color: AppStyles.getSubtextColor(context),
+                        fontSize: 15,
+                      ),
+                      filled: true,
+                      fillColor: AppStyles.getSecondaryFillColor(context),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(28),
+                        borderSide: BorderSide.none,
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                  ),
+          ),
+
+          // Native Shuffle Row
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+            child: Material(
+              color: AppStyles.getCardColor(context),
+              borderRadius: BorderRadius.circular(12),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  playbackManager.toggleShuffle();
+                  _showSnackbar(
+                    playbackManager.isShuffle
+                        ? "Shuffle Enabled"
+                        : "Shuffle Disabled",
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 11,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            CupertinoPageRoute(
-                              builder: (context) => const SettingsScreen(),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          'Settings',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: AppStyles.getTextColor(context),
-                            fontWeight: FontWeight.w500,
+                      Row(
+                        children: [
+                          Icon(
+                            isIOS ? CupertinoIcons.shuffle : Icons.shuffle,
+                            color: playbackManager.isShuffle
+                                ? AppStyles.primaryRed
+                                : AppStyles.getSubtextColor(context),
+                            size: 20,
                           ),
-                        ),
+                          const SizedBox(width: 10),
+                          Text(
+                            'Shuffle Playback',
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w500,
+                              color: AppStyles.getTextColor(context),
+                            ),
+                          ),
+                        ],
                       ),
                       Text(
-                        'Videos',
+                        playbackManager.isShuffle ? 'On' : 'Off',
                         style: TextStyle(
-                          fontSize: 18,
-                          color: AppStyles.getTextColor(context),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: _navigateToPlayer,
-                        child: Text(
-                          'Playing',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: AppStyles.getTextColor(context),
-                            fontWeight: FontWeight.w500,
-                          ),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: playbackManager.isShuffle
+                              ? AppStyles.primaryRed
+                              : AppStyles.getSubtextColor(context),
                         ),
                       ),
                     ],
@@ -557,72 +621,13 @@ class _VideosScreenState extends State<VideosScreen> {
                 ),
               ),
             ),
-            
-            // Glass Search Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
-              child: GlassContainer(
-                height: 44,
-                borderRadius: BorderRadius.circular(22),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: TextField(
-                  controller: _searchController,
-                  onChanged: (val) {
-                    setState(() {
-                      _searchQuery = val;
-                    });
-                  },
-                  style: TextStyle(color: AppStyles.getTextColor(context), fontSize: 15),
-                  decoration: InputDecoration(
-                    prefixIcon: Icon(CupertinoIcons.search, color: AppStyles.getIconColor(context), size: 18),
-                    hintText: 'Search...',
-                    hintStyle: TextStyle(color: AppStyles.getSubtextColor(context).withValues(alpha: 0.5), fontSize: 15),
-                    border: InputBorder.none,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 11),
-                  ),
-                ),
-              ),
-            ),
-            
-            // Glass Shuffle Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
-              child: GlassContainer(
-                height: 46,
-                borderRadius: BorderRadius.circular(23),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'Shuffle Playback',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: AppStyles.getTextColor(context),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        playbackManager.toggleShuffle();
-                        _showSnackbar(playbackManager.isShuffle ? "Shuffle Enabled" : "Shuffle Disabled");
-                      },
-                      child: Icon(
-                        Icons.shuffle,
-                        color: playbackManager.isShuffle ? AppStyles.primaryRed : AppStyles.getIconColor(context),
-                        size: 22,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+          ),
 
-            // Glass Media Cards List
-            Expanded(
+          // Native Media List
+          Expanded(
               child: libraryManager.isLoading
-                  ? const Center(child: CircularProgressIndicator(color: AppStyles.primaryRed))
-                  : RefreshIndicator(
+                  ? const Center(child: CircularProgressIndicator.adaptive())
+                  : RefreshIndicator.adaptive(
                       onRefresh: () async {
                         await libraryManager.syncItunesFiles();
                       },
@@ -647,25 +652,25 @@ class _VideosScreenState extends State<VideosScreen> {
                             )
                           : ListView.builder(
                               physics: const AlwaysScrollableScrollPhysics(),
-                              padding: const EdgeInsets.only(top: 8, bottom: 100),
+                              padding: const EdgeInsets.only(top: 8, bottom: 24),
                               itemCount: filteredItems.length,
                               itemBuilder: (context, index) {
                                 final item = filteredItems[index];
                                 final isCurrentPlaying = playbackManager.currentItem?.id == item.id;
 
-                                return GlassContainer(
-                                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                                  padding: const EdgeInsets.all(8.0),
-                                  borderRadius: BorderRadius.circular(16),
-                                  opacity: isCurrentPlaying ? 0.16 : 0.07,
-                                  border: Border.all(
-                                    color: isCurrentPlaying 
-                                        ? AppStyles.primaryRed.withValues(alpha: 0.4) 
-                                        : (Theme.of(context).brightness == Brightness.light
-                                            ? Colors.black.withValues(alpha: 0.08)
-                                            : Colors.white.withValues(alpha: 0.1)),
-                                    width: 1,
+                                return Container(
+                                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: AppStyles.getCardColor(context),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: isCurrentPlaying
+                                        ? Border.all(
+                                            color: AppStyles.primaryRed.withValues(alpha: 0.6),
+                                            width: 1.0,
+                                          )
+                                        : null,
                                   ),
+                                  padding: const EdgeInsets.all(8.0),
                                   child: Row(
                                     children: [
                                       // Thumbnail
@@ -769,9 +774,8 @@ class _VideosScreenState extends State<VideosScreen> {
                               },
                             ),
                     ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -9,8 +9,7 @@ import '../models/media_item.dart';
 import '../providers/media_library_manager.dart';
 import '../providers/playback_manager.dart';
 import 'player_screen.dart';
-import '../widgets/glass_background.dart';
-import '../widgets/glass_container.dart';
+import '../widgets/native_app_bar.dart';
 
 class ImportsScreen extends StatefulWidget {
   const ImportsScreen({super.key});
@@ -448,165 +447,181 @@ class _ImportsScreenState extends State<ImportsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackground(
-        child: Stack(
-          children: [
-            Column(
-              children: [
-                // Custom Glass AppBar
-                SafeArea(
-                  bottom: false,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                    child: GlassContainer(
-                      height: 50,
-                      borderRadius: BorderRadius.circular(25),
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          GestureDetector(
-                            onTap: _confirmClearLibrary,
-                            child: Text(
-                              'Clear',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: AppStyles.getTextColor(context),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                          Text(
-                            'Imports',
-                            style: TextStyle(
-                              fontSize: 18,
-                              color: AppStyles.getTextColor(context),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          GestureDetector(
-                            onTap: _navigateToPlayer,
-                            child: Text(
-                              'Playing',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: AppStyles.getTextColor(context),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Glass Import Options List
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.only(top: 8, bottom: 100),
-                    children: [
-                      _buildImportOption(
-                        title: "Camera Roll",
-                        icon: CupertinoIcons.photo_on_rectangle,
-                        onTap: _importFromCameraRoll,
-                      ),
-                      _buildImportOption(
-                        title: "Files (Safari Downloads)",
-                        icon: CupertinoIcons.folder_open,
-                        onTap: _importFromFiles,
-                      ),
-                      _buildImportOption(
-                        title: "Dropbox",
-                        icon: CupertinoIcons.cloud,
-                        onTap: () => _showCloudDownloadDialog("Dropbox"),
-                      ),
-                      _buildImportOption(
-                        title: "Google Drive",
-                        icon: CupertinoIcons.cloud_fill,
-                        onTap: () => _showCloudDownloadDialog("Google Drive"),
-                      ),
-                      _buildImportOption(
-                        title: "Download from URL Link",
-                        icon: CupertinoIcons.link,
-                        onTap: _showUrlDownloadDialog,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+      backgroundColor: AppStyles.getScaffoldBackground(context),
+      appBar: NativeAppBar(
+        title: 'Imports',
+        automaticallyImplyLeading: false,
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: _confirmClearLibrary,
+          child: const Text(
+            'Clear',
+            style: TextStyle(
+              fontSize: 16,
+              color: AppStyles.primaryRed,
+              fontWeight: FontWeight.w500,
             ),
-            
-            // Download overlay
-            if (_isDownloading)
+          ),
+        ),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: _navigateToPlayer,
+          child: const Text(
+            'Playing',
+            style: TextStyle(
+              fontSize: 16,
+              color: AppStyles.primaryRed,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ),
+      body: Stack(
+        children: [
+          ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(left: 12, bottom: 8),
+                child: Text(
+                  'SOURCES',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.6,
+                    color: AppStyles.getSubtextColor(context),
+                  ),
+                ),
+              ),
               Container(
-                color: Colors.black54,
-                child: Center(
-                  child: Padding(
+                decoration: BoxDecoration(
+                  color: AppStyles.getCardColor(context),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    _buildImportOption(
+                      title: "Camera Roll",
+                      icon: CupertinoIcons.photo_on_rectangle,
+                      onTap: _importFromCameraRoll,
+                    ),
+                    _buildRowDivider(context),
+                    _buildImportOption(
+                      title: "Files (Safari Downloads)",
+                      icon: CupertinoIcons.folder_open,
+                      onTap: _importFromFiles,
+                    ),
+                    _buildRowDivider(context),
+                    _buildImportOption(
+                      title: "Dropbox",
+                      icon: CupertinoIcons.cloud,
+                      onTap: () => _showCloudDownloadDialog("Dropbox"),
+                    ),
+                    _buildRowDivider(context),
+                    _buildImportOption(
+                      title: "Google Drive",
+                      icon: CupertinoIcons.cloud_fill,
+                      onTap: () => _showCloudDownloadDialog("Google Drive"),
+                    ),
+                    _buildRowDivider(context),
+                    _buildImportOption(
+                      title: "Download from URL Link",
+                      icon: CupertinoIcons.link,
+                      onTap: _showUrlDownloadDialog,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+
+          // Download overlay
+          if (_isDownloading)
+            Container(
+              color: Colors.black54,
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Container(
+                    width: MediaQuery.of(context).size.width * 0.85,
                     padding: const EdgeInsets.all(24.0),
-                    child: GlassContainer(
-                      width: MediaQuery.of(context).size.width * 0.85,
-                      padding: const EdgeInsets.all(28.0),
-                      opacity: 0.16,
-                      borderRadius: BorderRadius.circular(24),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const CircularProgressIndicator(color: AppStyles.primaryRed),
-                          const SizedBox(height: 20),
-                          Text(
-                            "Downloading file...",
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppStyles.getTextColor(context)),
+                    decoration: BoxDecoration(
+                      color: AppStyles.getCardColor(context),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const CircularProgressIndicator.adaptive(),
+                        const SizedBox(height: 16),
+                        Text(
+                          "Downloading file...",
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 17,
+                            color: AppStyles.getTextColor(context),
                           ),
-                          const SizedBox(height: 12),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: _downloadProgress,
-                              minHeight: 6,
-                              backgroundColor: AppStyles.getDividerColor(context),
-                              color: AppStyles.primaryRed,
-                            ),
+                        ),
+                        const SizedBox(height: 12),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: _downloadProgress,
+                            minHeight: 6,
+                            backgroundColor: AppStyles.getSecondaryFillColor(context),
+                            color: AppStyles.primaryRed,
                           ),
-                          const SizedBox(height: 8),
-                          Text(
-                            "${(_downloadProgress * 100).toStringAsFixed(0)}%",
-                            style: TextStyle(color: AppStyles.getSubtextColor(context), fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          "${(_downloadProgress * 100).toStringAsFixed(0)}%",
+                          style: TextStyle(
+                            color: AppStyles.getSubtextColor(context),
+                            fontWeight: FontWeight.w600,
                           ),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: 120,
-                            child: CupertinoButton(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              color: AppStyles.primaryRed.withValues(alpha: 0.15),
-                              borderRadius: BorderRadius.circular(8),
-                              child: const Text(
-                                "Cancel",
-                                style: TextStyle(
-                                  color: AppStyles.primaryRed,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
-                                ),
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: 120,
+                          child: CupertinoButton(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            color: AppStyles.primaryRed.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(8),
+                            child: const Text(
+                              "Cancel",
+                              style: TextStyle(
+                                color: AppStyles.primaryRed,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
                               ),
-                              onPressed: () {
-                                _cancelToken?.cancel();
-                                setState(() {
-                                  _isDownloading = false;
-                                });
-                                _showImportError("Download cancelled");
-                              },
                             ),
+                            onPressed: () {
+                              _cancelToken?.cancel();
+                              setState(() {
+                                _isDownloading = false;
+                              });
+                              _showImportError("Download cancelled");
+                            },
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildRowDivider(BuildContext context) {
+    return Divider(
+      height: 0.5,
+      thickness: 0.5,
+      indent: 56,
+      color: AppStyles.getDividerColor(context),
     );
   }
 
@@ -615,18 +630,24 @@ class _ImportsScreenState extends State<ImportsScreen> {
     required IconData icon,
     required VoidCallback onTap,
   }) {
-    return GlassContainer(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      borderRadius: BorderRadius.circular(16),
-      opacity: 0.08,
+    return Material(
+      color: Colors.transparent,
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        leading: Icon(icon, color: AppStyles.primaryRed, size: 24),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        leading: Icon(icon, color: AppStyles.primaryRed, size: 22),
         title: Text(
-          title, 
-          style: TextStyle(color: AppStyles.getTextColor(context), fontSize: 16, fontWeight: FontWeight.bold)
+          title,
+          style: TextStyle(
+            color: AppStyles.getTextColor(context),
+            fontSize: 16,
+            fontWeight: FontWeight.w400,
+          ),
         ),
-        trailing: Icon(CupertinoIcons.chevron_right, color: AppStyles.getChevronColor(context), size: 16),
+        trailing: Icon(
+          CupertinoIcons.chevron_forward,
+          color: AppStyles.getChevronColor(context),
+          size: 16,
+        ),
         onTap: onTap,
       ),
     );

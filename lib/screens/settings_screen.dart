@@ -3,8 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../constants/styles.dart';
 import '../providers/media_library_manager.dart';
-import '../widgets/glass_background.dart';
-import '../widgets/glass_container.dart';
+import '../widgets/native_app_bar.dart';
 import 'pin_lock_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -16,107 +15,87 @@ class SettingsScreen extends StatelessWidget {
     final themeMode = libraryManager.themeMode;
     final isPinSet = libraryManager.appLockPin != null && libraryManager.appLockPin!.isNotEmpty;
 
+    final isIOS = AppStyles.isIOS(context);
+
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackground(
-        child: Column(
-          children: [
-            // Custom Glass AppBar
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: GlassContainer(
-                  height: 50,
-                  borderRadius: BorderRadius.circular(25),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Row(
-                          children: [
-                            Icon(
-                              CupertinoIcons.left_chevron,
-                              color: AppStyles.getTextColor(context),
-                              size: 18,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Back',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: AppStyles.getTextColor(context),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Text(
-                        'Settings',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: AppStyles.getTextColor(context),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 60), // Balancing width
-                    ],
+      backgroundColor: AppStyles.getScaffoldBackground(context),
+      appBar: const NativeAppBar(title: 'Settings'),
+      body: ListView(
+        padding: const EdgeInsets.only(top: 16, bottom: 40, left: 16, right: 16),
+        children: [
+          // --- APPEARANCE SECTION ---
+          _buildSectionHeader(context, "Appearance"),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: AppStyles.getCardColor(context),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  "Theme",
+                  style: TextStyle(
+                    fontSize: 15,
+                    color: AppStyles.getTextColor(context),
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ),
-            ),
-
-            // Scrollable Content
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.only(top: 8, bottom: 40, left: 16, right: 16),
-                children: [
-                  // --- APPEARANCE SECTION ---
-                  _buildSectionHeader(context, "Appearance"),
-                  const SizedBox(height: 8),
-                  GlassContainer(
-                    borderRadius: BorderRadius.circular(20),
-                    padding: const EdgeInsets.all(16),
-                    opacity: 0.08,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          "Choose App Theme",
-                          style: TextStyle(
-                            fontSize: 15,
-                            color: AppStyles.getTextColor(context),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          children: [
-                            Expanded(child: _buildThemeButton(context, ThemeMode.system, "System", themeMode)),
-                            const SizedBox(width: 8),
-                            Expanded(child: _buildThemeButton(context, ThemeMode.light, "Light", themeMode)),
-                            const SizedBox(width: 8),
-                            Expanded(child: _buildThemeButton(context, ThemeMode.dark, "Dark", themeMode)),
-                          ],
-                        ),
-                      ],
-                    ),
+                const SizedBox(height: 12),
+                if (isIOS)
+                  CupertinoSlidingSegmentedControl<ThemeMode>(
+                    groupValue: themeMode,
+                    onValueChanged: (ThemeMode? mode) {
+                      if (mode != null) {
+                        libraryManager.setThemeMode(mode);
+                      }
+                    },
+                    children: const {
+                      ThemeMode.system: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text('System', style: TextStyle(fontSize: 14)),
+                      ),
+                      ThemeMode.light: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text('Light', style: TextStyle(fontSize: 14)),
+                      ),
+                      ThemeMode.dark: Padding(
+                        padding: EdgeInsets.symmetric(vertical: 8),
+                        child: Text('Dark', style: TextStyle(fontSize: 14)),
+                      ),
+                    },
+                  )
+                else
+                  SegmentedButton<ThemeMode>(
+                    segments: const [
+                      ButtonSegment(value: ThemeMode.system, label: Text('System')),
+                      ButtonSegment(value: ThemeMode.light, label: Text('Light')),
+                      ButtonSegment(value: ThemeMode.dark, label: Text('Dark')),
+                    ],
+                    selected: {themeMode},
+                    onSelectionChanged: (Set<ThemeMode> selection) {
+                      libraryManager.setThemeMode(selection.first);
+                    },
                   ),
+              ],
+            ),
+          ),
 
-                  const SizedBox(height: 24),
+          const SizedBox(height: 24),
 
-                  // --- SECURITY SECTION ---
-                  _buildSectionHeader(context, "Security & Privacy"),
-                  const SizedBox(height: 8),
-                  GlassContainer(
-                    borderRadius: BorderRadius.circular(20),
-                    padding: const EdgeInsets.all(8),
-                    opacity: 0.08,
-                    child: Column(
-                      children: [
+          // --- SECURITY SECTION ---
+          _buildSectionHeader(context, "Security & Privacy"),
+          const SizedBox(height: 8),
+          Container(
+            decoration: BoxDecoration(
+              color: AppStyles.getCardColor(context),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
                         // Toggle Switch for Passcode Lock
                         ListTile(
                           leading: Icon(
@@ -180,7 +159,12 @@ class SettingsScreen extends StatelessWidget {
 
                         // If PIN is enabled, display extra controls
                         if (isPinSet) ...[
-                          const Divider(height: 1, color: Colors.white10),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 56,
+                            color: AppStyles.getDividerColor(context),
+                          ),
                           ListTile(
                             leading: Icon(
                               Icons.pin,
@@ -195,7 +179,7 @@ class SettingsScreen extends StatelessWidget {
                               ),
                             ),
                             trailing: Icon(
-                              CupertinoIcons.chevron_right,
+                              CupertinoIcons.chevron_forward,
                               color: AppStyles.getChevronColor(context),
                               size: 16,
                             ),
@@ -218,7 +202,12 @@ class SettingsScreen extends StatelessWidget {
                               );
                             },
                           ),
-                          const Divider(height: 1, color: Colors.white10),
+                          Divider(
+                            height: 0.5,
+                            thickness: 0.5,
+                            indent: 56,
+                            color: AppStyles.getDividerColor(context),
+                          ),
                           ListTile(
                             leading: const Icon(
                               Icons.security,
@@ -229,11 +218,11 @@ class SettingsScreen extends StatelessWidget {
                               style: TextStyle(
                                 color: AppStyles.primaryRed,
                                 fontSize: 15,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                             trailing: Icon(
-                              CupertinoIcons.chevron_right,
+                              CupertinoIcons.chevron_forward,
                               color: AppStyles.getChevronColor(context),
                               size: 16,
                             ),
@@ -248,72 +237,21 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
   Widget _buildSectionHeader(BuildContext context, String title) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8.0),
+      padding: const EdgeInsets.symmetric(horizontal: 12.0),
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
           title.toUpperCase(),
           style: TextStyle(
             fontSize: 12,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 1.0,
-            color: AppStyles.getSubtextColor(context).withValues(alpha: 0.7),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildThemeButton(
-    BuildContext context,
-    ThemeMode mode,
-    String label,
-    ThemeMode currentMode,
-  ) {
-    final isSelected = mode == currentMode;
-    final isLight = Theme.of(context).brightness == Brightness.light;
-
-    return GestureDetector(
-      onTap: () {
-        Provider.of<MediaLibraryManager>(context, listen: false).setThemeMode(mode);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: isSelected
-              ? AppStyles.primaryRed
-              : (isLight
-                  ? Colors.black.withValues(alpha: 0.05)
-                  : Colors.white.withValues(alpha: 0.05)),
-          border: Border.all(
-            color: isSelected
-                ? AppStyles.primaryRed
-                : (isLight
-                    ? Colors.black.withValues(alpha: 0.08)
-                    : Colors.white.withValues(alpha: 0.08)),
-            width: 1.0,
-          ),
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected
-                ? Colors.white
-                : AppStyles.getTextColor(context),
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.6,
+            color: AppStyles.getSubtextColor(context),
           ),
         ),
       ),

@@ -1,6 +1,6 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import '../constants/styles.dart';
-import '../widgets/glass_container.dart';
 import 'imports_screen.dart';
 import 'videos_screen.dart';
 import 'playlists_screen.dart';
@@ -23,84 +23,61 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final isIOS = AppStyles.isIOS(context);
+
     return Scaffold(
-      extendBody: true,
-      backgroundColor: Colors.transparent,
-      body: Stack(
-        children: [
-          // Content Area
-          Positioned.fill(
-            child: Padding(
-              // Allow content to scroll slightly under the floating bottom dock
-              padding: const EdgeInsets.only(bottom: 0),
-              child: _screens[_currentIndex],
-            ),
-          ),
-          
-          // Floating Glassmorphic Navigation Dock
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: 24 + MediaQuery.of(context).padding.bottom,
-            child: GlassContainer(
-              height: 66,
-              borderRadius: BorderRadius.circular(33),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              blur: 24.0,
-              opacity: 0.10,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _buildNavItem(0, Icons.cloud_download_outlined, 'Imports'),
-                  _buildNavItem(1, Icons.play_circle_outline, 'Videos'),
-                  _buildNavItem(2, Icons.playlist_play, 'Playlists'),
-                ],
-              ),
-            ),
-          ),
-        ],
+      backgroundColor: AppStyles.getScaffoldBackground(context),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _screens,
       ),
-    );
-  }
-
-  Widget _buildNavItem(int index, IconData icon, String label) {
-    final isSelected = _currentIndex == index;
-    final activeColor = AppStyles.primaryRed;
-    final inactiveColor = Theme.of(context).brightness == Brightness.light
-        ? const Color(0xFF64748B)
-        : Colors.white60;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-      onTap: () {
-        setState(() {
-          _currentIndex = index;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? activeColor : inactiveColor,
-              size: isSelected ? 28 : 24,
+      bottomNavigationBar: isIOS
+          ? CupertinoTabBar(
+              currentIndex: _currentIndex,
+              activeColor: AppStyles.primaryRed,
+              inactiveColor: AppStyles.getSubtextColor(context),
+              backgroundColor: AppStyles.getNavBarColor(context),
+              onTap: (index) => setState(() => _currentIndex = index),
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.cloud_download),
+                  activeIcon: Icon(CupertinoIcons.cloud_download_fill),
+                  label: 'Imports',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.play_rectangle),
+                  activeIcon: Icon(CupertinoIcons.play_rectangle_fill),
+                  label: 'Library',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.music_note_list),
+                  activeIcon: Icon(CupertinoIcons.music_note_list),
+                  label: 'Playlists',
+                ),
+              ],
+            )
+          : NavigationBar(
+              selectedIndex: _currentIndex,
+              onDestinationSelected: (index) =>
+                  setState(() => _currentIndex = index),
+              destinations: const [
+                NavigationDestination(
+                  icon: Icon(Icons.cloud_download_outlined),
+                  selectedIcon: Icon(Icons.cloud_download),
+                  label: 'Imports',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.video_library_outlined),
+                  selectedIcon: Icon(Icons.video_library),
+                  label: 'Library',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.playlist_play_outlined),
+                  selectedIcon: Icon(Icons.playlist_play),
+                  label: 'Playlists',
+                ),
+              ],
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                color: isSelected ? activeColor : inactiveColor,
-                fontSize: 10,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

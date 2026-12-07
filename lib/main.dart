@@ -1,3 +1,4 @@
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -87,12 +88,47 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           theme: ThemeData(
             useMaterial3: true,
             brightness: Brightness.light,
-            primaryColor: AppStyles.primaryRed,
-            scaffoldBackgroundColor: const Color(0xFFF1F5F9),
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppStyles.primaryRed,
+              primary: AppStyles.primaryRed,
+              brightness: Brightness.light,
+            ),
+            cupertinoOverrideTheme: const CupertinoThemeData(
+              brightness: Brightness.light,
+              primaryColor: AppStyles.primaryRed,
+            ),
+            scaffoldBackgroundColor: const Color(0xFFF2F2F7),
             appBarTheme: const AppBarTheme(
-              backgroundColor: AppStyles.primaryRed,
-              foregroundColor: Colors.white,
+              backgroundColor: Color(0xFFF9F9F9),
+              foregroundColor: Color(0xFF000000),
+              surfaceTintColor: Colors.transparent,
               elevation: 0,
+              scrolledUnderElevation: 0.5,
+            ),
+            navigationBarTheme: NavigationBarThemeData(
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              indicatorColor: AppStyles.primaryRed.withValues(alpha: 0.14),
+              iconTheme: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return const IconThemeData(color: AppStyles.primaryRed);
+                }
+                return const IconThemeData(color: Color(0xFF6C6C70));
+              }),
+              labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppStyles.primaryRed,
+                  );
+                }
+                return const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF6C6C70),
+                );
+              }),
             ),
             sliderTheme: SliderThemeData(
               activeTrackColor: AppStyles.primaryRed,
@@ -104,12 +140,47 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
           darkTheme: ThemeData(
             useMaterial3: true,
             brightness: Brightness.dark,
-            primaryColor: AppStyles.primaryRed,
-            scaffoldBackgroundColor: AppStyles.scaffoldBackground,
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: AppStyles.primaryRed,
+              primary: AppStyles.primaryRed,
+              brightness: Brightness.dark,
+            ),
+            cupertinoOverrideTheme: const CupertinoThemeData(
+              brightness: Brightness.dark,
+              primaryColor: AppStyles.primaryRed,
+            ),
+            scaffoldBackgroundColor: const Color(0xFF000000),
             appBarTheme: const AppBarTheme(
-              backgroundColor: AppStyles.primaryRed,
+              backgroundColor: Color(0xFF1C1C1E),
               foregroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
               elevation: 0,
+              scrolledUnderElevation: 0.5,
+            ),
+            navigationBarTheme: NavigationBarThemeData(
+              backgroundColor: const Color(0xFF1C1C1E),
+              surfaceTintColor: Colors.transparent,
+              indicatorColor: AppStyles.primaryRed.withValues(alpha: 0.2),
+              iconTheme: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return const IconThemeData(color: AppStyles.primaryRed);
+                }
+                return const IconThemeData(color: Color(0xFF8E8E93));
+              }),
+              labelTextStyle: WidgetStateProperty.resolveWith((states) {
+                if (states.contains(WidgetState.selected)) {
+                  return const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: AppStyles.primaryRed,
+                  );
+                }
+                return const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: Color(0xFF8E8E93),
+                );
+              }),
             ),
             sliderTheme: SliderThemeData(
               activeTrackColor: AppStyles.primaryRed,

@@ -1,5 +1,5 @@
-import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
+import '../constants/styles.dart';
 
 class GlassContainer extends StatelessWidget {
   final Widget child;
@@ -20,8 +20,8 @@ class GlassContainer extends StatelessWidget {
     this.width,
     this.height,
     this.borderRadius,
-    this.blur = 16.0,
-    this.opacity = 0.08,
+    this.blur = 0.0,
+    this.opacity = 1.0,
     this.padding,
     this.margin,
     this.border,
@@ -32,53 +32,28 @@ class GlassContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isLight = Theme.of(context).brightness == Brightness.light;
-    final defaultBorderRadius = borderRadius ?? BorderRadius.circular(16);
+    final defaultBorderRadius = borderRadius ?? BorderRadius.circular(12);
     return Container(
       width: width,
       height: height,
       margin: margin,
+      padding: padding,
       decoration: BoxDecoration(
-        boxShadow: boxShadow ?? [
-          BoxShadow(
-            color: isLight
-                ? Colors.black.withValues(alpha: 0.05)
-                : Colors.black.withValues(alpha: 0.15),
-            blurRadius: 24,
-            spreadRadius: -4,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        color: gradient == null ? AppStyles.getCardColor(context) : null,
+        gradient: gradient,
+        borderRadius: defaultBorderRadius,
+        border: border ??
+            Border.all(
+              color: isLight
+                  ? Colors.black.withValues(alpha: 0.06)
+                  : Colors.white.withValues(alpha: 0.08),
+              width: 0.5,
+            ),
+        boxShadow: boxShadow,
       ),
       child: ClipRRect(
         borderRadius: defaultBorderRadius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              borderRadius: defaultBorderRadius,
-              border: border ?? Border.all(
-                color: isLight
-                    ? Colors.black.withValues(alpha: 0.08)
-                    : Colors.white.withValues(alpha: 0.14),
-                width: 1.0,
-              ),
-              gradient: gradient ?? LinearGradient(
-                colors: [
-                  isLight
-                      ? Colors.white.withValues(alpha: opacity * 1.8)
-                      : Colors.white.withValues(alpha: opacity * 1.5),
-                  isLight
-                      ? Colors.white.withValues(alpha: opacity * 1.0)
-                      : Colors.white.withValues(alpha: opacity * 0.8),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-            child: child,
-          ),
-        ),
+        child: child,
       ),
     );
   }

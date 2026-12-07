@@ -5,8 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:local_auth/local_auth.dart';
 import '../constants/styles.dart';
 import '../providers/media_library_manager.dart';
-import '../widgets/glass_background.dart';
-import '../widgets/glass_container.dart';
 
 class PinLockScreen extends StatefulWidget {
   final VoidCallback? onUnlocked;
@@ -153,133 +151,135 @@ class _PinLockScreenState extends State<PinLockScreen> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackground(
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Column(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  // Screen Header/Title
-                  Column(
-                    children: [
-                      const Icon(
-                        Icons.lock_outline,
-                        color: Colors.white,
-                        size: 60,
-                      ),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'VideoPlayer Max',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        _message,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          color: Colors.white70,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  // PIN Indicators
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(4, (index) {
-                      final filled = index < _enteredPin.length;
-                      return Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 12),
-                        width: 18,
-                        height: 18,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: filled ? AppStyles.primaryRed : Colors.transparent,
-                          border: Border.all(
-                            color: Colors.white60,
-                            width: 1.5,
-                          ),
-                        ),
-                      );
-                    }),
-                  ),
-
-                  // Glass Keypad Layout
-                  Center(
-                    child: GlassContainer(
-                      width: MediaQuery.of(context).size.width * 0.85,
-                      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              _buildNumberButton(1),
-                              _buildNumberButton(2),
-                              _buildNumberButton(3),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              _buildNumberButton(4),
-                              _buildNumberButton(5),
-                              _buildNumberButton(6),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              _buildNumberButton(7),
-                              _buildNumberButton(8),
-                              _buildNumberButton(9),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              // Biometrics / Clear button
-                              _canCheckBiometrics && isPinSet
-                                  ? _buildIconButton(
-                                      icon: Icons.face_retouching_natural,
-                                      onPressed: _authenticateWithBiometrics,
-                                    )
-                                  : const SizedBox(width: 70, height: 70),
-                              _buildNumberButton(0),
-                              _buildIconButton(
-                                icon: Icons.backspace_outlined,
-                                onPressed: _onDeletePress,
-                              ),
-                            ],
-                          ),
-                        ],
+      backgroundColor: AppStyles.getScaffoldBackground(context),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                // Screen Header/Title
+                Column(
+                  children: [
+                    Icon(
+                      CupertinoIcons.lock_fill,
+                      color: AppStyles.primaryRed,
+                      size: 44,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'VideoPlayer Max',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w700,
+                        color: AppStyles.getTextColor(context),
+                        letterSpacing: -0.3,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              if (Navigator.of(context).canPop())
-                Positioned(
-                  top: 0,
-                  left: 8,
-                  child: IconButton(
-                    icon: const Icon(CupertinoIcons.back, color: Colors.white, size: 28),
-                    onPressed: () => Navigator.pop(context),
+                    const SizedBox(height: 8),
+                    Text(
+                      _message,
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppStyles.getSubtextColor(context),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+
+                // PIN Indicators
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(4, (index) {
+                    final filled = index < _enteredPin.length;
+                    return Container(
+                      margin: const EdgeInsets.symmetric(horizontal: 12),
+                      width: 14,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: filled ? AppStyles.primaryRed : Colors.transparent,
+                        border: Border.all(
+                          color: filled
+                              ? AppStyles.primaryRed
+                              : AppStyles.getSubtextColor(context),
+                          width: 1.5,
+                        ),
+                      ),
+                    );
+                  }),
+                ),
+
+                // Native Circular Keypad Layout
+                Center(
+                  child: SizedBox(
+                    width: 280,
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _buildNumberButton(1),
+                            _buildNumberButton(2),
+                            _buildNumberButton(3),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _buildNumberButton(4),
+                            _buildNumberButton(5),
+                            _buildNumberButton(6),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _buildNumberButton(7),
+                            _buildNumberButton(8),
+                            _buildNumberButton(9),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            _canCheckBiometrics && isPinSet
+                                ? _buildIconButton(
+                                    icon: Icons.face_retouching_natural,
+                                    onPressed: _authenticateWithBiometrics,
+                                  )
+                                : const SizedBox(width: 72, height: 72),
+                            _buildNumberButton(0),
+                            _buildIconButton(
+                              icon: CupertinoIcons.delete_left,
+                              onPressed: _onDeletePress,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-            ],
-          ),
+              ],
+            ),
+            if (Navigator.of(context).canPop())
+              Positioned(
+                top: 4,
+                left: 8,
+                child: IconButton(
+                  icon: Icon(
+                    CupertinoIcons.back,
+                    color: AppStyles.primaryRed,
+                    size: 26,
+                  ),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ),
+          ],
         ),
       ),
     );
@@ -287,22 +287,23 @@ class _PinLockScreenState extends State<PinLockScreen> {
 
   Widget _buildNumberButton(int number) {
     return SizedBox(
-      width: 70,
-      height: 70,
-      child: OutlinedButton(
-        style: OutlinedButton.styleFrom(
-          side: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
-          shape: const CircleBorder(),
-          backgroundColor: Colors.white.withValues(alpha: 0.05),
-          padding: EdgeInsets.zero,
-        ),
-        onPressed: () => _onKeyPress(number),
-        child: Text(
-          '$number',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 26,
-            fontWeight: FontWeight.bold,
+      width: 72,
+      height: 72,
+      child: Material(
+        color: AppStyles.getSecondaryFillColor(context),
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () => _onKeyPress(number),
+          child: Center(
+            child: Text(
+              '$number',
+              style: TextStyle(
+                color: AppStyles.getTextColor(context),
+                fontSize: 28,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
           ),
         ),
       ),
@@ -311,10 +312,10 @@ class _PinLockScreenState extends State<PinLockScreen> {
 
   Widget _buildIconButton({required IconData icon, required VoidCallback onPressed}) {
     return SizedBox(
-      width: 70,
-      height: 70,
+      width: 72,
+      height: 72,
       child: IconButton(
-        icon: Icon(icon, color: Colors.white, size: 28),
+        icon: Icon(icon, color: AppStyles.getTextColor(context), size: 26),
         onPressed: onPressed,
       ),
     );

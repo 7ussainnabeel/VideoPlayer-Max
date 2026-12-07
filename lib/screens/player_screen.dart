@@ -4,8 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import '../constants/styles.dart';
 import '../providers/playback_manager.dart';
-import '../widgets/glass_background.dart';
-import '../widgets/glass_container.dart';
+import '../widgets/native_app_bar.dart';
 
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({super.key});
@@ -39,29 +38,24 @@ class _PlayerScreenState extends State<PlayerScreen> {
   void _showPlaylistDrawer(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black45,
+      backgroundColor: AppStyles.getCardColor(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       isScrollControlled: true,
       builder: (context) {
         return Consumer<PlaybackManager>(
           builder: (context, pm, child) {
-            return GlassContainer(
-              borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(24),
-                topRight: Radius.circular(24),
-              ),
-              opacity: 0.14,
-              blur: 24.0,
-              child: SafeArea(
+            return SafeArea(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const SizedBox(height: 8),
                     Container(
-                      width: 40,
+                      width: 36,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: AppStyles.getDividerColor(context),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -133,7 +127,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     ),
                   ],
                 ),
-              ),
             );
           },
         );
@@ -171,68 +164,47 @@ class _PlayerScreenState extends State<PlayerScreen> {
         : 0.0;
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackground(
-        child: SafeArea(
+      backgroundColor: AppStyles.getScaffoldBackground(context),
+      appBar: NativeAppBar(
+        title: item.title,
+        automaticallyImplyLeading: false,
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => Navigator.pop(context),
+          child: const Text(
+            'Hide',
+            style: TextStyle(
+              fontSize: 16,
+              color: AppStyles.primaryRed,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => _showPlaylistDrawer(context),
+          child: Icon(
+            CupertinoIcons.list_bullet,
+            color: AppStyles.primaryRed,
+            size: 24,
+          ),
+        ),
+      ),
+      body: SafeArea(
           child: Column(
             children: [
-              // Glass Header
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: GlassContainer(
-                  height: 50,
-                  borderRadius: BorderRadius.circular(25),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Text(
-                          'Hide',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: AppStyles.getTextColor(context),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                          child: Text(
-                            item.title,
-                            textAlign: TextAlign.center,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 17,
-                              color: AppStyles.getTextColor(context),
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => _showPlaylistDrawer(context),
-                        child: Icon(
-                          Icons.playlist_play,
-                          color: AppStyles.getTextColor(context),
-                          size: 26,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // Central Viewport (Video rendering or Premium audio visualizer)
+              // Central Viewport (Video rendering or Audio visualizer)
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                  child: GlassContainer(
-                    borderRadius: BorderRadius.circular(24),
-                    opacity: 0.05,
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: playbackManager.isVideoActive
+                          ? Colors.black
+                          : AppStyles.getCardColor(context),
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    clipBehavior: Clip.antiAlias,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
@@ -287,10 +259,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
               if (!_isPlayerLocked)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                  child: GlassContainer(
-                    borderRadius: BorderRadius.circular(20),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: AppStyles.getCardColor(context),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                     padding: const EdgeInsets.all(12),
-                    opacity: 0.08,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -409,15 +383,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
                   ),
                 ),
 
-              // Volume Controller Glass Panel
+              // Volume Controller Panel
               if (!_isPlayerLocked)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                  child: GlassContainer(
+                  child: Container(
                     height: 44,
-                    borderRadius: BorderRadius.circular(22),
+                    decoration: BoxDecoration(
+                      color: AppStyles.getCardColor(context),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    opacity: 0.08,
                     child: Row(
                       children: [
                         GestureDetector(
@@ -467,11 +443,13 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
               // Bottom Control Bar
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: GlassContainer(
-                  height: 80,
-                  borderRadius: BorderRadius.circular(40),
-                  opacity: 0.12,
+                padding: const EdgeInsets.fromLTRB(16.0, 4.0, 16.0, 12.0),
+                child: Container(
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: AppStyles.getCardColor(context),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   child: IgnorePointer(
                     ignoring: _isPlayerLocked,
                     child: Row(
@@ -488,24 +466,16 @@ class _PlayerScreenState extends State<PlayerScreen> {
                         GestureDetector(
                           onTap: playbackManager.togglePlay,
                           child: Container(
-                            width: 54,
-                            height: 54,
-                            decoration: BoxDecoration(
+                            width: 52,
+                            height: 52,
+                            decoration: const BoxDecoration(
                               shape: BoxShape.circle,
-                              color: Theme.of(context).brightness == Brightness.light
-                                  ? Colors.black.withValues(alpha: 0.08)
-                                  : Colors.white.withValues(alpha: 0.15),
-                              border: Border.all(
-                                color: Theme.of(context).brightness == Brightness.light
-                                    ? Colors.black26
-                                    : Colors.white38,
-                                width: 1.5,
-                              ),
+                              color: AppStyles.primaryRed,
                             ),
                             child: Icon(
                               playbackManager.isPlaying ? Icons.pause : Icons.play_arrow,
-                              color: AppStyles.getTextColor(context),
-                              size: 32,
+                              color: Colors.white,
+                              size: 30,
                             ),
                           ),
                         ),
@@ -525,7 +495,6 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ],
           ),
         ),
-      ),
     );
   }
 
@@ -593,14 +562,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
           ),
           const SizedBox(height: 32),
           
-          // Glass text card for title
+          // Title & Mode label
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: GlassContainer(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              borderRadius: BorderRadius.circular(16),
-              opacity: 0.1,
-              child: Column(
+            child: Column(
                 children: [
                   Text(
                     title,
@@ -609,23 +574,21 @@ class _PlayerScreenState extends State<PlayerScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppStyles.getTextColor(context),
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    "Playing Audio Mode",
+                    "Audio Playback",
                     style: TextStyle(
                       color: AppStyles.primaryRed,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 0.5,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],
               ),
-            ),
           ),
         ],
       ),

@@ -7,8 +7,7 @@ import '../providers/media_library_manager.dart';
 import '../providers/playback_manager.dart';
 import 'player_screen.dart';
 import '../widgets/video_preview_widget.dart';
-import '../widgets/glass_background.dart';
-import '../widgets/glass_container.dart';
+import '../widgets/native_app_bar.dart';
 
 class PlaylistsScreen extends StatefulWidget {
   const PlaylistsScreen({super.key});
@@ -53,7 +52,6 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
             controller: controller,
             placeholder: "Playlist Name",
             autofocus: true,
-            style: const TextStyle(color: Colors.black),
           ),
         ),
         actions: [
@@ -79,128 +77,114 @@ class _PlaylistsScreenState extends State<PlaylistsScreen> {
   @override
   Widget build(BuildContext context) {
     final libraryManager = Provider.of<MediaLibraryManager>(context);
+    final isIOS = AppStyles.isIOS(context);
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackground(
-        child: Column(
-          children: [
-            // Custom Glass AppBar
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: GlassContainer(
-                  height: 50,
-                  borderRadius: BorderRadius.circular(25),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      GestureDetector(
-                        onTap: _showCreatePlaylistDialog,
-                        child: Icon(
-                          Icons.add,
-                          color: AppStyles.getTextColor(context),
-                          size: 26,
-                        ),
-                      ),
-                      Text(
-                        'Playlists',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: AppStyles.getTextColor(context),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: _navigateToPlayer,
-                        child: Text(
-                          'Playing',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: AppStyles.getTextColor(context),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+      backgroundColor: AppStyles.getScaffoldBackground(context),
+      appBar: NativeAppBar(
+        title: 'Playlists',
+        automaticallyImplyLeading: false,
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: _showCreatePlaylistDialog,
+          child: Icon(
+            isIOS ? CupertinoIcons.add : Icons.add,
+            color: AppStyles.primaryRed,
+            size: 26,
+          ),
+        ),
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: _navigateToPlayer,
+          child: const Text(
+            'Playing',
+            style: TextStyle(
+              fontSize: 16,
+              color: AppStyles.primaryRed,
+              fontWeight: FontWeight.w500,
             ),
-
-            // Content List
-            Expanded(
-              child: libraryManager.playlists.isEmpty
-                  ? Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.playlist_add, size: 64, color: AppStyles.getSubtextColor(context)),
-                          const SizedBox(height: 12),
-                          Text(
-                            "No playlists created yet.\nTap '+' in the top left to create one.",
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: AppStyles.getSubtextColor(context), fontSize: 16),
-                          ),
-                        ],
+          ),
+        ),
+      ),
+      body: libraryManager.playlists.isEmpty
+          ? Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.playlist_add, size: 64, color: AppStyles.getSubtextColor(context)),
+                  const SizedBox(height: 12),
+                  Text(
+                    "No playlists created yet.\nTap '+' in the top left to create one.",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppStyles.getSubtextColor(context), fontSize: 16),
+                  ),
+                ],
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.only(top: 12, bottom: 24),
+              itemCount: libraryManager.playlists.length,
+              itemBuilder: (context, index) {
+                final playlist = libraryManager.playlists[index];
+                return Dismissible(
+                  key: Key(playlist.id),
+                  direction: DismissDirection.endToStart,
+                  background: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppStyles.primaryRed,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    child: const Icon(Icons.delete, color: Colors.white),
+                  ),
+                  onDismissed: (direction) {
+                    libraryManager.deletePlaylist(playlist.id);
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppStyles.getCardColor(context),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                      leading: Icon(
+                        isIOS ? CupertinoIcons.music_note_list : Icons.playlist_play,
+                        color: AppStyles.primaryRed,
+                        size: 26,
                       ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 100),
-                      itemCount: libraryManager.playlists.length,
-                      itemBuilder: (context, index) {
-                        final playlist = libraryManager.playlists[index];
-                        return Dismissible(
-                          key: Key(playlist.id),
-                          direction: DismissDirection.endToStart,
-                          background: Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: Colors.redAccent.withValues(alpha: 0.8),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            alignment: Alignment.centerRight,
-                            padding: const EdgeInsets.only(right: 20),
-                            child: const Icon(Icons.delete, color: Colors.white),
-                          ),
-                          onDismissed: (direction) {
-                            libraryManager.deletePlaylist(playlist.id);
-                          },
-                          child: GlassContainer(
-                            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                            borderRadius: BorderRadius.circular(16),
-                            opacity: 0.08,
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                              leading: const Icon(Icons.playlist_play, color: AppStyles.primaryRed, size: 28),
-                              title: Text(
-                                playlist.name, 
-                                style: TextStyle(color: AppStyles.getTextColor(context), fontSize: 16, fontWeight: FontWeight.bold)
-                              ),
-                              subtitle: Text(
-                                "${playlist.items.length} items", 
-                                style: TextStyle(color: AppStyles.getSubtextColor(context))
-                              ),
-                              trailing: Icon(CupertinoIcons.chevron_right, color: AppStyles.getChevronColor(context), size: 16),
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  CupertinoPageRoute(
-                                    builder: (context) => PlaylistDetailScreen(playlistId: playlist.id),
-                                  ),
-                                );
-                              },
-                            ),
+                      title: Text(
+                        playlist.name,
+                        style: TextStyle(
+                          color: AppStyles.getTextColor(context),
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(
+                        "${playlist.items.length} items",
+                        style: TextStyle(color: AppStyles.getSubtextColor(context)),
+                      ),
+                      trailing: Icon(
+                        CupertinoIcons.chevron_forward,
+                        color: AppStyles.getChevronColor(context),
+                        size: 16,
+                      ),
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          CupertinoPageRoute(
+                            builder: (context) => PlaylistDetailScreen(playlistId: playlist.id),
                           ),
                         );
                       },
                     ),
+                  ),
+                );
+              },
             ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -241,67 +225,23 @@ class PlaylistDetailScreen extends StatelessWidget {
     final playlist = libraryManager.playlists[playlistIndex];
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackground(
-        child: Column(
-          children: [
-            // Custom Glass AppBar
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: GlassContainer(
-                  height: 50,
-                  borderRadius: BorderRadius.circular(25),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Row(
-                          children: [
-                            Icon(CupertinoIcons.left_chevron, color: AppStyles.getTextColor(context), size: 16),
-                            const SizedBox(width: 4),
-                            Text(
-                              'Back',
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: AppStyles.getTextColor(context),
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Text(
-                        playlist.name,
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: AppStyles.getTextColor(context),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () => _showAddItemsScreen(context, playlist),
-                        child: Text(
-                          'Add',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: AppStyles.getTextColor(context),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+      backgroundColor: AppStyles.getScaffoldBackground(context),
+      appBar: NativeAppBar(
+        title: playlist.name,
+        trailing: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => _showAddItemsScreen(context, playlist),
+          child: const Text(
+            'Add',
+            style: TextStyle(
+              fontSize: 16,
+              color: AppStyles.primaryRed,
+              fontWeight: FontWeight.w500,
             ),
-
-            // Playlist Items Reorderable List
-            Expanded(
-              child: playlist.items.isEmpty
+          ),
+        ),
+      ),
+      body: playlist.items.isEmpty
                   ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -317,7 +257,7 @@ class PlaylistDetailScreen extends StatelessWidget {
                       ),
                     )
                   : ReorderableListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 100),
+                      padding: const EdgeInsets.only(top: 12, bottom: 24),
                       itemCount: playlist.items.length,
                       onReorderItem: (oldIndex, newIndex) {
                         libraryManager.reorderPlaylist(playlistId, oldIndex, newIndex);
@@ -328,10 +268,10 @@ class PlaylistDetailScreen extends StatelessWidget {
                           key: Key('${item.id}_dismiss'),
                           direction: DismissDirection.endToStart,
                           background: Container(
-                            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                             decoration: BoxDecoration(
-                              color: Colors.redAccent.withValues(alpha: 0.8),
-                              borderRadius: BorderRadius.circular(16),
+                              color: AppStyles.primaryRed,
+                              borderRadius: BorderRadius.circular(12),
                             ),
                             alignment: Alignment.centerRight,
                             padding: const EdgeInsets.only(right: 20),
@@ -340,12 +280,14 @@ class PlaylistDetailScreen extends StatelessWidget {
                           onDismissed: (direction) {
                             libraryManager.removeMediaFromPlaylist(playlistId, item.id);
                           },
-                          child: GlassContainer(
+                          child: Container(
                             key: Key('${item.id}_container'),
-                            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                             padding: const EdgeInsets.all(8.0),
-                            borderRadius: BorderRadius.circular(16),
-                            opacity: 0.08,
+                            decoration: BoxDecoration(
+                              color: AppStyles.getCardColor(context),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                             child: Row(
                               children: [
                                 // Thumbnail
@@ -444,10 +386,6 @@ class PlaylistDetailScreen extends StatelessWidget {
                         );
                       },
                     ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -467,51 +405,24 @@ class PlaylistAddItemsScreen extends StatelessWidget {
     }).toList();
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
-      body: GlassBackground(
-        child: Column(
-          children: [
-            // Custom Glass AppBar
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: GlassContainer(
-                  height: 50,
-                  borderRadius: BorderRadius.circular(25),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      GestureDetector(
-                        onTap: () => Navigator.pop(context),
-                        child: Text(
-                          'Cancel',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: AppStyles.getTextColor(context),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        'Add Items',
-                        style: TextStyle(
-                          fontSize: 18,
-                          color: AppStyles.getTextColor(context),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      const SizedBox(width: 50),
-                    ],
-                  ),
-                ),
-              ),
+      backgroundColor: AppStyles.getScaffoldBackground(context),
+      appBar: NativeAppBar(
+        title: 'Add Items',
+        automaticallyImplyLeading: false,
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => Navigator.pop(context),
+          child: const Text(
+            'Cancel',
+            style: TextStyle(
+              fontSize: 16,
+              color: AppStyles.primaryRed,
+              fontWeight: FontWeight.w500,
             ),
-
-            // Available items list
-            Expanded(
-              child: availableItems.isEmpty
+          ),
+        ),
+      ),
+      body: availableItems.isEmpty
                   ? Center(
                       child: Text(
                         "All items are already in this playlist\nor no media imported yet.",
@@ -520,14 +431,16 @@ class PlaylistAddItemsScreen extends StatelessWidget {
                       ),
                     )
                   : ListView.builder(
-                      padding: const EdgeInsets.only(top: 8, bottom: 40),
+                      padding: const EdgeInsets.only(top: 12, bottom: 24),
                       itemCount: availableItems.length,
                       itemBuilder: (context, index) {
                         final item = availableItems[index];
-                        return GlassContainer(
-                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                          borderRadius: BorderRadius.circular(16),
-                          opacity: 0.08,
+                        return Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppStyles.getCardColor(context),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                           child: ListTile(
                             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                             leading: Icon(
@@ -539,7 +452,7 @@ class PlaylistAddItemsScreen extends StatelessWidget {
                               item.title, 
                               maxLines: 1, 
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: AppStyles.getTextColor(context), fontWeight: FontWeight.bold),
+                              style: TextStyle(color: AppStyles.getTextColor(context), fontWeight: FontWeight.w600),
                             ),
                             subtitle: Text(
                               item.isVideo ? "Video" : "Audio (MP3)",
@@ -561,10 +474,6 @@ class PlaylistAddItemsScreen extends StatelessWidget {
                         );
                       },
                     ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
