@@ -32,7 +32,7 @@ build/
 /coverage/
 
 # Deployment Artifacts
-/deployment/artifacts/
+# /deployment/artifacts/
 
 # Symbolication related
 app.*.symbols
