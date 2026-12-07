@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import '../constants/styles.dart';
@@ -90,7 +90,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
                       child: ReorderableListView.builder(
                         shrinkWrap: true,
                         itemCount: pm.playlist.length,
-                        onReorder: (oldIndex, newIndex) {
+                        onReorderItem: (oldIndex, newIndex) {
                           pm.reorderQueue(oldIndex, newIndex);
                         },
                         itemBuilder: (context, index) {

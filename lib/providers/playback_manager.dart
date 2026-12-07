@@ -383,9 +383,6 @@ class PlaybackManager with ChangeNotifier {
   }
 
   void reorderQueue(int oldIndex, int newIndex) {
-    if (oldIndex < newIndex) {
-      newIndex -= 1;
-    }
     final playingItem = currentItem;
     final item = _playlist.removeAt(oldIndex);
     _playlist.insert(newIndex, item);

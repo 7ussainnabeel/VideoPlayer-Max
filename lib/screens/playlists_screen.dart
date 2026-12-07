@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../constants/styles.dart';
 import '../models/playlist.dart';
@@ -319,7 +319,7 @@ class PlaylistDetailScreen extends StatelessWidget {
                   : ReorderableListView.builder(
                       padding: const EdgeInsets.only(top: 8, bottom: 100),
                       itemCount: playlist.items.length,
-                      onReorder: (oldIndex, newIndex) {
+                      onReorderItem: (oldIndex, newIndex) {
                         libraryManager.reorderPlaylist(playlistId, oldIndex, newIndex);
                       },
                       itemBuilder: (context, index) {
